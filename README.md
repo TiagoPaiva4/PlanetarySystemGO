@@ -1,4 +1,4 @@
-# Caça aos Planetas com o Astro (webview_kids)
+# PlanetarySystem GO — versão para crianças
 
 Versão infantil (7–12 anos) do PlanetarySystemGO para turmas, ao ar livre. As equipas andam pelo recreio até planetas que giram nas órbitas, apanham-nos e respondem à pergunta de cada um.
 

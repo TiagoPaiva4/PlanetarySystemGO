@@ -1,6 +1,6 @@
 {
-  "name": "Caça aos Planetas com o Astro",
-  "short_name": "Caça Planetas",
+  "name": "PlanetarySystem GO",
+  "short_name": "PlanetarySystem GO",
   "lang": "pt-PT",
   "start_url": "./index.html",
   "scope": "./",

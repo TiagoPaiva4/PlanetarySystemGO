@@ -49,8 +49,8 @@ button { font-family: inherit; cursor: pointer; }
 @keyframes twinkle { to { opacity: 0.35; } }
 
 /* Títulos */
-.title { margin: 0; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: 1px; }
-.title span { color: var(--yellow); font-size: 58px; text-shadow: 0 4px 0 var(--pink-d); }
+.title { margin: 0; font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: 1px; }
+.title span { color: var(--yellow); font-size: 72px; text-shadow: 0 4px 0 var(--pink-d); }
 .h2 { margin: 0; font-size: 32px; font-weight: 700; }
 
 /* Astro */
