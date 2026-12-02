@@ -4,6 +4,8 @@ import { arSupported, enterAR } from './ar/components.js';
 import { isSim, setupSim, exposeSimApi } from './ar/sim.js';
 import { liteAvailable, startLite, stopLite } from './ar/lite.js';
 import { chooseMode, probeGyro } from './core/mode.js';
+import { startDebug } from './ui/debug.js';
+import { liteSource } from './ar/lite.js';
 import { buildSystem } from './core/orbits.js';
 import { proximity, nearestUncaught, toSteps } from './core/catching.js';
 import { createGame } from './core/game.js';
@@ -59,6 +61,12 @@ async function boot() {
     hasGyro = await probeGyro();
   }
   scene.addEventListener('exit-vr', onExitAR);
+  if (new URLSearchParams(location.search).get('debug') === '1') {
+    startDebug(() => ({
+      modo: mode, ARCore: supportsAR, giroscopio: hasGyro, https: window.isSecureContext,
+      bussola: liteSource(), passos: window.__lite?.steps?.() ?? '-', fundo: window.__lite?.background?.() ?? '-',
+    }));
+  }
   registerSW();
 }
 
@@ -185,8 +193,6 @@ async function tryLite() {
   try {
     await startLite({ video, cam });
     mode = 'lite';
-    // garantir que a cena 3D é transparente por cima da câmara
-    try { scene.renderer.setClearColor(0x000000, 0); scene.object3D.background = null; } catch { /* nada */ }
     return true;
   } catch (e) {
     showCompat(e.message);

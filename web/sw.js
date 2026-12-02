@@ -1,5 +1,5 @@
 // Cache para o jogo abrir depressa no recreio, mesmo com rede fraca.
-const CACHE = 'psgo-kids-v3';
+const CACHE = 'psgo-kids-v4';
 
 const FILES = [
   './',
@@ -33,6 +33,7 @@ const FILES = [
   './js/ui/mascot.js',
   './js/ui/screens.js',
   './js/ui/audio.js',
+  './js/ui/debug.js',
   './vendor/aframe.min.js',
   './vendor/qrcode.js',
 ];

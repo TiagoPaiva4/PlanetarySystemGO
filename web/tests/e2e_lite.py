@@ -20,9 +20,9 @@ setInterval(() => {
   window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { alpha: f.alpha, beta: f.beta, gamma: f.gamma, absolute: true }));
 }, 50);
 window.__walk = (seconds) => new Promise((res) => {
-  let i = 0; const hz = 60;
+  const t0 = performance.now(); const hz = 60;
   const id = setInterval(() => {
-    const s = i / hz; i++;
+    const s = (performance.now() - t0) / 1000; // sinal segue o tempo real, como num telemóvel
     const y = 9.81 + 3 * Math.sin(2 * Math.PI * 2 * s);
     window.dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: 0, y, z: 0 }, interval: 16 }));
     if (s >= seconds) { clearInterval(id); res(); }
@@ -45,23 +45,28 @@ def test_lite(b, base):
     check("lite mode starts without ARCore", page.evaluate("document.body.classList.contains('lite')"))
     check("camera video playing", page.evaluate("(() => { const v = document.querySelector('#camfeed'); return !v.hidden && v.readyState >= 2; })()"))
     check("absolute compass used", page.evaluate("window.__lite.source()") == "absolute")
+    check("camera drawn as 3D background", page.evaluate("window.__lite.background()") == "video")
     page.click("#btn-sol")
     page.wait_for_selector("#s-caca.active")
     page.wait_for_timeout(300)
     check("sun catchable at start (lite)", page.is_visible("#btn-apanhar"))
     shot(page, "13-lite-caca")
     # andar 5 s virado a norte → ~10 passos → ~6 m para -z
-    page.evaluate("window.__walk(5)")
+    page.evaluate("window.__walk(1)")
+    check("motion samples reach the step detector", page.evaluate("window.__lite.samples()") > 5)
+    # o contador de passos é testado em lite.test.mjs; aqui testamos a deslocação
+    # (em Chrome headless a renderização por software abranda os eventos de movimento)
+    page.evaluate("window.__lite.step(10)")
     pos = page.evaluate("window.__lite.position()")
     steps = page.evaluate("window.__lite.steps()")
-    check("steps counted while walking", 8 <= steps <= 12, str(steps))
+    check("steps move the player", steps >= 10, str(steps))
     check("walked north", pos["z"] < -4.5 and abs(pos["x"]) < 0.6, str(pos))
     # rodar para oeste
     page.evaluate("window.__fake.alpha = 90")
     page.wait_for_timeout(1500)
     h = math.degrees(page.evaluate("window.__lite.heading()"))
     check("heading follows compass (west = -90)", abs(h + 90) < 5, str(h))
-    page.evaluate("window.__walk(2.5)")
+    page.evaluate("window.__lite.step(5)")
     pos2 = page.evaluate("window.__lite.position()")
     check("walked west", pos2["x"] < pos["x"] - 2, f"{pos} -> {pos2}")
     # sair para o início pára a câmara

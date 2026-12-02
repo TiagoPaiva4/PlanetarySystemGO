@@ -8,7 +8,7 @@ function feed(det, fn, seconds, hz = 60) {
   let steps = 0;
   for (let i = 0; i < seconds * hz; i++) {
     const t = (i / hz) * 1000;
-    if (det.push({ x: 0, y: fn(i / hz), z: 0, t })) steps++;
+    steps += Number(det.push({ x: 0, y: fn(i / hz), z: 0, t }));
   }
   return steps;
 }
@@ -28,6 +28,17 @@ test('slow walk with uneven steps counts every step', () => {
   // passos de força desigual: um forte, um fraco
   const steps = feed(createStepDetector(), (s) => G + (Math.floor(s * 1.6) % 2 ? 0.8 : 2.0) * Math.sin(2 * Math.PI * 1.6 * s), 5);
   assert.ok(steps >= 7 && steps <= 9, String(steps));
+});
+
+test('moving the phone around (isolated jolts) counts no steps', () => {
+  // um safanão forte a cada 2 s: virar o telemóvel, apontar, guardar no bolso
+  const jolt = (s) => { const p = s % 2; return p < 0.25 ? G + 4 * Math.sin((Math.PI * p) / 0.25) : G; };
+  assert.equal(feed(createStepDetector(), jolt, 10), 0);
+});
+
+test('two jolts then stop is not walking', () => {
+  const two = (s) => (s < 1 ? G + 3 * Math.sin(2 * Math.PI * 2 * s) : G);
+  assert.equal(feed(createStepDetector(), two, 4), 0);
 });
 
 test('standing still with sensor noise counts no steps', () => {

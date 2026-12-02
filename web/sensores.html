@@ -102,7 +102,7 @@
       if (!a || a.x == null) return;
       motionCount++;
       if (e.rotationRate && e.rotationRate.alpha != null) gyro = true;
-      if (det.push({ x: a.x, y: a.y, z: a.z, t: e.timeStamp || performance.now() })) { steps++; $('#steps').textContent = steps; }
+      const n = det.push({ x: a.x, y: a.y, z: a.z, t: e.timeStamp || performance.now() }); if (n) { steps += n; $('#steps').textContent = steps; }
     }
 
     // Tremer = mudanças bruscas de amostra para amostra (rodar devagar não conta).

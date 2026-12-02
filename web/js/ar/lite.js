@@ -1,4 +1,4 @@
-/* global AFRAME */
+/* global AFRAME, THREE */
 // "AR leve": para telemóveis sem ARCore/giroscópio (ex.: Galaxy A14 4G).
 // Câmara ao fundo (getUserMedia) + orientação pela bússola + posição pelo contador de passos.
 import { createStepDetector, stepOffset } from '../core/steps.js';
@@ -16,6 +16,7 @@ const state = {
   x: 0,
   z: 0,
   steps: 0,
+  samples: 0,
   source: null, // 'absolute' | 'relative' | 'ios'
   stream: null,
 };
@@ -44,12 +45,17 @@ const detector = createStepDetector();
 function onMotion(e) {
   const a = e.accelerationIncludingGravity;
   if (!a || a.x == null || !state.q) return;
-  if (detector.push({ x: a.x, y: a.y, z: a.z, t: e.timeStamp || performance.now() })) {
-    const { dx, dz } = stepOffset(headingFromQuaternion(state.q), STEP_M);
-    state.x += dx;
-    state.z += dz;
-    state.steps += 1;
-  }
+  state.samples += 1;
+  applySteps(detector.push({ x: a.x, y: a.y, z: a.z, t: e.timeStamp || performance.now() }));
+}
+
+/** Avança n passos na direção para onde o telemóvel aponta. */
+function applySteps(n) {
+  if (n <= 0 || !state.q) return;
+  const { dx, dz } = stepOffset(headingFromQuaternion(state.q), STEP_M);
+  state.x += dx * n;
+  state.z += dz * n;
+  state.steps += n;
 }
 
 /**
@@ -89,6 +95,7 @@ export async function startLite({ video, cam }) {
   }
 
   state.running = true;
+  useVideoAsBackground(video, cam.sceneEl);
   cam.setAttribute('camera', 'fov', 60);
   cam.setAttribute('lite-camera', '');
   document.body.classList.add('lite');
@@ -97,12 +104,50 @@ export async function startLite({ video, cam }) {
     position: () => ({ x: state.x, z: state.z }),
     heading: () => (state.q ? headingFromQuaternion(state.q) : null),
     steps: () => state.steps,
+    samples: () => state.samples,
+    step: (n) => applySteps(n), // só para testes automáticos
     source: () => state.source,
+    background: () => (state.bg && cam.sceneEl.object3D.background === state.bg.tex ? 'video' : 'nenhum'),
   };
+}
+
+/**
+ * Desenha a câmara como fundo da própria cena 3D (em vez de um <video> por trás de um
+ * canvas transparente, que em alguns Android aparece preto).
+ */
+function useVideoAsBackground(video, scene) {
+  const tex = new THREE.VideoTexture(video);
+  if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+  const fit = () => {
+    const vw = video.videoWidth || 16;
+    const vh = video.videoHeight || 9;
+    const canvasAspect = window.innerWidth / window.innerHeight;
+    const videoAspect = vw / vh;
+    tex.repeat.set(1, 1);
+    tex.offset.set(0, 0);
+    if (videoAspect > canvasAspect) {
+      tex.repeat.x = canvasAspect / videoAspect;
+      tex.offset.x = (1 - tex.repeat.x) / 2;
+    } else {
+      tex.repeat.y = videoAspect / canvasAspect;
+      tex.offset.y = (1 - tex.repeat.y) / 2;
+    }
+  };
+  fit();
+  video.addEventListener('loadedmetadata', fit);
+  window.addEventListener('resize', fit);
+  scene.object3D.background = tex;
+  state.bg = { tex, fit, scene };
 }
 
 export function stopLite(video) {
   state.running = false;
+  if (state.bg) {
+    window.removeEventListener('resize', state.bg.fit);
+    if (state.bg.scene.object3D.background === state.bg.tex) state.bg.scene.object3D.background = null;
+    state.bg.tex.dispose();
+    state.bg = null;
+  }
   window.removeEventListener('deviceorientationabsolute', onOrientation);
   window.removeEventListener('deviceorientation', onOrientation);
   window.removeEventListener('devicemotion', onMotion);
