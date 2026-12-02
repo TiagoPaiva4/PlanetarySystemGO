@@ -3,7 +3,7 @@
 import { positionAt } from '../core/orbits.js';
 
 const PLANET_Y = 1.0; // altura dos planetas (m) — à altura do telemóvel de uma criança
-const SUN_Y = 0.45;
+const SUN_Y = 0; // meia esfera no chão: a equipa vê o Sol aos pés sem ficar "dentro" dele
 
 AFRAME.registerComponent('solar-system', {
   init() {
