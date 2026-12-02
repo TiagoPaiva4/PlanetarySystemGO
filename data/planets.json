@@ -1,0 +1,553 @@
+{
+  "bodies": [
+    {
+      "id": "sol",
+      "name": "Sol",
+      "order": 0,
+      "color": "#ffb703",
+      "size": 0.8,
+      "texture": "img/textures/sol.jpg",
+      "fact": "Sou uma estrela! A minha luz chega à Terra em 8 minutos.",
+      "questions": [
+        {
+          "question": "Sou muito grande e brilhante. Qual a minha temperatura superficial?",
+          "answers": [
+            "20 °C",
+            "400 °C",
+            "-30 °C",
+            "5500 °C"
+          ],
+          "rightAnswer": 3
+        },
+        {
+          "question": "O que é o sol?",
+          "answers": [
+            "O satélite natural da Terra",
+            "Um planeta",
+            "Um asteroide",
+            "Uma estrela"
+          ],
+          "rightAnswer": 3
+        },
+        {
+          "question": "Quanto tempo demora a luz do sol a chegar a terra?",
+          "answers": [
+            "1 minuto e 10 segundos",
+            "3 minutos e 27 segundos",
+            "7 minutos e 59 segundos",
+            "8 minutos e 18 segundos"
+          ],
+          "rightAnswer": 3
+        },
+        {
+          "question": "O Sol leva quanto tempo para completar uma volta no movimento de translação que faz em torno do centro da Via Láctea?",
+          "answers": [
+            "30 dias",
+            "30 mil anos",
+            "1 milhão de anos",
+            "200 milhões de anos"
+          ],
+          "rightAnswer": 3
+        },
+        {
+          "question": "O Sol nasce sempre ao:",
+          "answers": [
+            "Norte",
+            "Sul",
+            "Este",
+            "Oeste"
+          ],
+          "rightAnswer": 2
+        }
+      ]
+    },
+    {
+      "id": "mercurio",
+      "name": "Mercúrio",
+      "order": 1,
+      "color": "#9e9e9e",
+      "size": 0.28,
+      "texture": "img/textures/mercurio.jpg",
+      "fact": "Sou o planeta mais pequeno e o mais perto do Sol.",
+      "questions": [
+        {
+          "question": "Raramente me consegues ver e sou difícil de observar. Porque sou assim “envergonhado”?",
+          "answers": [
+            "porque sou muito escuro",
+            "porque sou muito brilhante",
+            "porque estou muito perto do Sol",
+            "porque estou muito longe do Sol"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Qual é a minha temperatura superficial?",
+          "answers": [
+            "450 ºC",
+            "-300 ºC",
+            "77 ºC",
+            "0 ºC"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta ao sol?",
+          "answers": [
+            "27 dias",
+            "88 dias",
+            "15 dias",
+            "15 minutos"
+          ],
+          "rightAnswer": 1
+        },
+        {
+          "question": "Quantos satélites naturais tenho eu?",
+          "answers": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Quanto tempo demoro eu a rodar sobre mim próprio?",
+          "answers": [
+            "40 dias",
+            "36 dias",
+            "52 dias",
+            "59 dias"
+          ],
+          "rightAnswer": 3
+        }
+      ]
+    },
+    {
+      "id": "venus",
+      "name": "Vénus",
+      "order": 2,
+      "color": "#e9c46a",
+      "size": 0.4,
+      "texture": "img/textures/venus.jpg",
+      "fact": "Sou o planeta mais quente, mesmo não sendo o mais perto!",
+      "questions": [
+        {
+          "question": "Muito brilhante eu sou, quer de madrugada ou ao anoitecer. Sabes porquê?",
+          "answers": [
+            "porque sou muito maior que a Terra",
+            "porque tenho muitas nuvens reflectoras",
+            "porque giro ao contrário",
+            "porque o meu dia é muito grande"
+          ],
+          "rightAnswer": 1
+        },
+        {
+          "question": "Qual é a minha temperatura superficial?",
+          "answers": [
+            "461 ºC",
+            "300 ºC",
+            "347 ºC",
+            "560 ºC"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Quantas satélites naturais tenho eu?",
+          "answers": [
+            "3",
+            "2",
+            "1",
+            "0"
+          ],
+          "rightAnswer": 3
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta ao Sol?",
+          "answers": [
+            "300 dias",
+            "250 dias",
+            "224 dias",
+            "215 dias"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta sobre mim próprio?",
+          "answers": [
+            "30 dias",
+            "157 dias",
+            "243 dias",
+            "150 dias"
+          ],
+          "rightAnswer": 2
+        }
+      ]
+    },
+    {
+      "id": "terra",
+      "name": "Terra",
+      "order": 3,
+      "color": "#2a9df4",
+      "size": 0.4,
+      "texture": "img/textures/terra.jpg",
+      "fact": "Sou o único planeta onde sabemos que existe vida!",
+      "questions": [
+        {
+          "question": "Sou muito azul e bonita, mas muito antiga. Qual a minha idade?",
+          "answers": [
+            "6.000 anos",
+            "100.000 anos",
+            "4,5 mil milhões de anos",
+            "3 milhões de anos"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Como sou conhecido",
+          "answers": [
+            "O planeta azul",
+            "Azulinho",
+            "O planeta verde",
+            "O planeta dos humanos"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta ao sol?",
+          "answers": [
+            "365 dias",
+            "15 dias",
+            "900 dias",
+            "234 dias"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Quandos satélites naturais tenho eu?",
+          "answers": [
+            "1",
+            "2",
+            "15",
+            "0"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta sobre mim própria?",
+          "answers": [
+            "19 horas",
+            "15 horas",
+            "24 horas",
+            "30 horas"
+          ],
+          "rightAnswer": 2
+        }
+      ]
+    },
+    {
+      "id": "marte",
+      "name": "Marte",
+      "order": 4,
+      "color": "#e76f51",
+      "size": 0.32,
+      "texture": "img/textures/marte.jpg",
+      "fact": "Chamam-me Planeta Vermelho por causa da ferrugem no meu chão.",
+      "questions": [
+        {
+          "question": "Tenho duas pequenas luas à minha volta. Sabes os seus nomes?",
+          "answers": [
+            "Fobos e Deimos",
+            "Ganimede e Calisto",
+            "Umbriel e Titânia",
+            "Dione e Titã"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Por que nome sou eu conhecido",
+          "answers": [
+            "Planeta Vermelho",
+            "Vizinho da Terra",
+            "Planeta Roxo",
+            "Planeta Azul"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Quanto tempo demoro a dar uma volta ao sol?",
+          "answers": [
+            "359 dias",
+            "134 dias",
+            "686 dias",
+            "900 dias"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta sobre mim mesmo?",
+          "answers": [
+            "Meio dia",
+            "1 dia",
+            "2 dias",
+            "1 dia e meio"
+          ],
+          "rightAnswer": 1
+        },
+        {
+          "question": "Quantos satélites naturais tenho eu?",
+          "answers": [
+            "1",
+            "0",
+            "2",
+            "3"
+          ],
+          "rightAnswer": 2
+        }
+      ]
+    },
+    {
+      "id": "jupiter",
+      "name": "Júpiter",
+      "order": 5,
+      "color": "#d4a373",
+      "size": 0.6,
+      "texture": "img/textures/jupiter.jpg",
+      "fact": "Sou o maior planeta! Cabem mais de mil Terras dentro de mim.",
+      "questions": [
+        {
+          "question": "Sou o maior planeta do sistema solar e tenho dezenas de luas. Quantas vezes sou maior que a Terra?",
+          "answers": [
+            "4,1 vezes",
+            "99,5 vezes",
+            "11,2 vezes",
+            "45,6 vezes"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Quantos satélites naturais tenho eu?",
+          "answers": [
+            "17",
+            "35",
+            "69",
+            "80"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Quanto tempo demoro aproximadamente a dar uma volta ao sol?",
+          "answers": [
+            "2 anos",
+            "40 anos",
+            "11 anos",
+            "7 anos"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta sobre mim mesmo?",
+          "answers": [
+            "5 horas",
+            "7 horas",
+            "10 horas",
+            "24 horas"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Qual a minha temperatura superficial?",
+          "answers": [
+            "1ºC",
+            "-20ºC",
+            "-108ºC",
+            "-50ºC"
+          ],
+          "rightAnswer": 2
+        }
+      ]
+    },
+    {
+      "id": "saturno",
+      "name": "Saturno",
+      "order": 6,
+      "color": "#f4d58d",
+      "size": 0.55,
+      "texture": "img/textures/saturno.jpg",
+      "fact": "Os meus anéis são feitos de gelo e pedrinhas.",
+      "questions": [
+        {
+          "question": "Sou muito bonito com os meus anéis. Quantos anos levo a dar a volta ao Sol?",
+          "answers": [
+            "29,46 anos",
+            "6,51 anos",
+            "10,53 anos",
+            "107,2 anos"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Quantos satélites naturais eu tenho?",
+          "answers": [
+            "17",
+            "35",
+            "62",
+            "80"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Em que ano fui descoberto?",
+          "answers": [
+            "2000",
+            "1610",
+            "1700",
+            "1755"
+          ],
+          "rightAnswer": 1
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta sobre mim mesmo?",
+          "answers": [
+            "5 horas e 50 minutos",
+            "7 horas e 18 minutos",
+            "10 horas e 34 minutos",
+            "14 horas e 2 minutos"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Qual a minha temperatura superficial?",
+          "answers": [
+            "1ºC",
+            "-139ºC",
+            "-108ºC",
+            "-50ºC"
+          ],
+          "rightAnswer": 1
+        }
+      ]
+    },
+    {
+      "id": "urano",
+      "name": "Úrano",
+      "order": 7,
+      "color": "#8ecae6",
+      "size": 0.45,
+      "texture": "img/textures/urano.jpg",
+      "fact": "Rodo deitado de lado, como uma bola a rebolar!",
+      "questions": [
+        {
+          "question": "Esverdeado eu sou e rodo deitado. Quando fui descoberto?",
+          "answers": [
+            "1492",
+            "1997",
+            "1846",
+            "1781"
+          ],
+          "rightAnswer": 3
+        },
+        {
+          "question": "Quantos satélites naturais eu tenho?",
+          "answers": [
+            "17",
+            "35",
+            "27",
+            "45"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta ao sol?",
+          "answers": [
+            "76,1 anos",
+            "84,3 anos",
+            "59,2 anos",
+            "30,5 anos"
+          ],
+          "rightAnswer": 1
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta sobre mim mesmo?",
+          "answers": [
+            "15 horas e 50 minutos",
+            "17 horas e 14 minutos",
+            "10 horas e 34 minutos",
+            "14 horas e 2 minutos"
+          ],
+          "rightAnswer": 1
+        },
+        {
+          "question": "Qual a minha temperatura superficial?",
+          "answers": [
+            "-300ºC",
+            "-139ºC",
+            "-108ºC",
+            "-220ºC"
+          ],
+          "rightAnswer": 3
+        }
+      ]
+    },
+    {
+      "id": "neptuno",
+      "name": "Neptuno",
+      "order": 8,
+      "color": "#4361ee",
+      "size": 0.45,
+      "texture": "img/textures/neptuno.jpg",
+      "fact": "Tenho os ventos mais fortes de todo o Sistema Solar.",
+      "questions": [
+        {
+          "question": "Azul é a minha cor. O meu dia quanto tempo dura?",
+          "answers": [
+            "23 horas e 56 minutos",
+            "24 horas e 37 minutos",
+            "16 horas e 6 minutos",
+            "9 horas e 55 minutos"
+          ],
+          "rightAnswer": 2
+        },
+        {
+          "question": "Quantos satélites naturais tenho?",
+          "answers": [
+            "17",
+            "35",
+            "27",
+            "14"
+          ],
+          "rightAnswer": 3
+        },
+        {
+          "question": "Quanto tempo demoro eu a dar uma volta ao sol?",
+          "answers": [
+            "176,1 anos",
+            "164,8 anos",
+            "159,2 anos",
+            "130,5 anos"
+          ],
+          "rightAnswer": 1
+        },
+        {
+          "question": "Em que ano fui descoberto?",
+          "answers": [
+            "1846",
+            "1714",
+            "2004",
+            "1930"
+          ],
+          "rightAnswer": 0
+        },
+        {
+          "question": "Qual a minha temperatura superficial?",
+          "answers": [
+            "-300ºC",
+            "-139ºC",
+            "-201ºC",
+            "-220ºC"
+          ],
+          "rightAnswer": 2
+        }
+      ]
+    }
+  ]
+}
