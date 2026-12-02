@@ -2,6 +2,7 @@
 import './ar/components.js';
 import { arSupported, enterAR } from './ar/components.js';
 import { isSim, setupSim, exposeSimApi } from './ar/sim.js';
+import { liteAvailable, startLite, stopLite } from './ar/lite.js';
 import { buildSystem } from './core/orbits.js';
 import { proximity, nearestUncaught, toSteps } from './core/catching.js';
 import { createGame } from './core/game.js';
@@ -19,6 +20,8 @@ const TICK_MS = 100;
 const scene = $('#scene');
 const cam = $('#cam');
 const systemEl = $('#system');
+const video = $('#camfeed');
+const forceLite = new URLSearchParams(location.search).get('modo') === 'leve';
 
 let bodies = [];
 let orbits = [];
@@ -30,6 +33,7 @@ let lastState = null;
 let target = null; // { id, dist } do corpo mais próximo
 let answering = false;
 let inAR = false;
+let mode = null; // 'sim' | 'ar' | 'lite'
 
 const team = { name: TEAM_NAMES[Math.floor(Math.random() * TEAM_NAMES.length)], color: TEAM_COLORS[0] };
 let diameter = 30;
@@ -121,19 +125,50 @@ async function startGame(g) {
   system.build(bodies, orbits);
   game.caughtIds().forEach((id) => system.hide(id));
   system.restartClock();
-  if (!isSim) {
-    if (!supportsAR) { showScreen('compat'); return; }
+  if (isSim) {
+    mode = 'sim';
+  } else if (mode === 'lite') {
+    // já está a correr (ex.: "Continuar" depois de sair) — nada a fazer
+  } else if (supportsAR && !forceLite) {
     try {
       await enterAR(scene);
       inAR = true;
+      mode = 'ar';
     } catch (e) {
       console.error(e);
-      showScreen('compat');
-      return;
+      if (!(await tryLite())) return;
     }
+  } else if (!(await tryLite())) {
+    return;
   }
   showScreen('colocar');
   speak('Vai até ao centro do recreio e põe-te em cima do Sol.');
+}
+
+const COMPAT_WHY = {
+  'sem-https': 'O link tem de começar por <b>https://</b>.',
+  'sem-camara': 'Não conseguimos usar a câmara. Carreguem em <b>Permitir</b> quando o Chrome perguntar.',
+  'sem-bussola': 'Este telemóvel não tem bússola. Usem outro telemóvel.',
+  'sem-sensores': 'Este browser não deixa usar os sensores. Usem o <b>Chrome</b>.',
+};
+
+function showCompat(reason) {
+  $('#compat-why').innerHTML = COMPAT_WHY[reason] || COMPAT_WHY['sem-sensores'];
+  showScreen('compat');
+}
+
+/** AR leve (câmara + bússola + passos). Devolve false e mostra o ecrã de compatibilidade se falhar. */
+async function tryLite() {
+  if (!window.isSecureContext) { showCompat('sem-https'); return false; }
+  if (!liteAvailable()) { showCompat('sem-sensores'); return false; }
+  try {
+    await startLite({ video, cam });
+    mode = 'lite';
+    return true;
+  } catch (e) {
+    showCompat(e.message);
+    return false;
+  }
 }
 
 function placeSun() {
@@ -240,6 +275,7 @@ function finish() {
   renderEnd({ team: game.team, totalStars: game.totalStars, medal: game.medal(), bodies, caughtIds: game.caughtIds() });
   clearGame();
   if (inAR) { try { scene.exitVR(); } catch { /* já saiu */ } }
+  if (mode === 'lite') { stopLite(video); mode = null; }
   showScreen('fim');
   sfx('festa');
   confetti();
@@ -250,6 +286,7 @@ function leaveGame() {
   stopLoop();
   if (game) saveGame(game);
   if (inAR) { try { scene.exitVR(); } catch { /* já saiu */ } }
+  if (mode === 'lite') { stopLite(video); mode = null; }
   offerContinue();
   showScreen('inicio');
 }

@@ -236,3 +236,9 @@ button { font-family: inherit; cursor: pointer; }
 .hud .book { order: 5; flex-basis: 100%; justify-content: center; gap: 8px; }
 .hud .book .dot { width: 24px; height: 24px; }
 .hud .chip.menu { margin-left: 0; }
+
+/* AR leve: vídeo da câmara por trás do canvas transparente */
+#camfeed { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; background: #000; }
+body.lite { background: #000; }
+.a-canvas { z-index: 1; }
+#compat-why { display: block; margin-top: 8px; font-size: 19px; color: #5a5790; }

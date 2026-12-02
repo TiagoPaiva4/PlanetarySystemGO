@@ -1,10 +1,11 @@
 // Cache para o jogo abrir depressa no recreio, mesmo com rede fraca.
-const CACHE = 'psgo-kids-v1';
+const CACHE = 'psgo-kids-v2';
 
 const FILES = [
   './',
   './index.html',
   './professor.html',
+  './sensores.html',
   './manifest.json',
   './css/kids.css',
   './data/planets.json',
@@ -21,10 +22,13 @@ const FILES = [
   './js/main.js',
   './js/ar/components.js',
   './js/ar/sim.js',
+  './js/ar/lite.js',
   './js/core/orbits.js',
   './js/core/catching.js',
   './js/core/game.js',
   './js/core/storage.js',
+  './js/core/steps.js',
+  './js/core/orientation.js',
   './js/ui/mascot.js',
   './js/ui/screens.js',
   './js/ui/audio.js',

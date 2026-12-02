@@ -14,8 +14,11 @@ SHOTS = ROOT / "tests" / "screenshots"
 
 @contextlib.contextmanager
 def server():
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
-    handler.log_message = lambda *a, **k: None
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a, **k):
+            pass
+
+    handler = functools.partial(Quiet, directory=str(ROOT))
     with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
         t = threading.Thread(target=httpd.serve_forever, daemon=True)
         t.start()
@@ -26,11 +29,11 @@ def server():
 
 
 @contextlib.contextmanager
-def browser():
+def browser(extra_args=()):
     with sync_playwright() as p:
         b = p.chromium.launch(
             executable_path="/usr/bin/google-chrome",
-            args=["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+            args=["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", *extra_args],
         )
         try:
             yield b

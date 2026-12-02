@@ -62,7 +62,7 @@
       <h2>Como preparar</h2>
       <ol class="steps">
         <li><div><b>Marca o centro do recreio.</b> Põe lá o <b>tapete do Sol</b> impresso (ou um cone ou uma mochila). Os planetas vão girar à volta deste ponto.</div></li>
-        <li><div><b>Cada grupo abre o jogo</b> num telemóvel Android, no <b>Chrome</b>: leiam o QR code abaixo. Escolhem o nome da equipa e o tamanho do recreio.</div></li>
+        <li><div><b>Cada grupo abre o jogo</b> no <b>Chrome</b> do telemóvel: leiam o QR code abaixo. Telemóveis com ARCore jogam em AR completo; os outros (ex.: Galaxy A14 4G) jogam em AR leve. Escolhem o nome da equipa e o tamanho do recreio.</div></li>
         <li><div><b>Todos começam no Sol.</b> Um de cada vez, cada grupo põe-se em cima do tapete e carrega em <b>“Estou no Sol!”</b>. Depois é só caçar!</div></li>
       </ol>
     </section>
@@ -92,6 +92,7 @@
         <li>Grupos de 3 ou 4 crianças, <b>um telemóvel por grupo</b>. Uma criança segura, as outras procuram.</li>
         <li>Escolham um espaço <b>sem obstáculos</b>. Os planetas andam devagar: <b>não é preciso correr</b>.</li>
         <li>Se o Astro disser “perdi-me”, apontem o telemóvel para o chão uns segundos.</li>
+        <li><b>AR leve:</b> segurem o telemóvel na vertical, virado para onde andam. Se os planetas parecerem “fugir”, voltem ao tapete e usem <b>“Pôr o Sol outra vez”</b>. Longe de balizas e vedações de metal a bússola funciona melhor.</li>
         <li>Se algo correr mal, no menu ☰ há <b>“Pôr o Sol outra vez”</b> — o progresso não se perde.</li>
         <li>Um jogo completo demora cerca de 20 a 30 minutos. No fim, cada equipa mostra a sua medalha.</li>
       </ul>
@@ -137,7 +138,9 @@
     (async () => {
       let ok = false;
       try { ok = !!(navigator.xr && (await navigator.xr.isSessionSupported('immersive-ar'))); } catch { ok = false; }
-      out.textContent = ok ? '✅ consegue jogar' : '❌ não consegue jogar (precisa de Android com Chrome)';
+      const lite = window.isSecureContext && 'DeviceOrientationEvent' in window && !!navigator.mediaDevices?.getUserMedia;
+      out.innerHTML = ok ? '✅ AR completo' : lite ? '🙂 AR leve (bússola + passos)' : '❌ não consegue jogar';
+      out.innerHTML += ' · <a href="sensores.html">testar sensores</a>';
     })();
   </script>
 </body>

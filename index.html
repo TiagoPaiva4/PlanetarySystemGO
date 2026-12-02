@@ -13,6 +13,8 @@
   <script src="vendor/aframe.min.js"></script>
 </head>
 <body>
+  <!-- AR leve: imagem da câmara por trás da cena 3D -->
+  <video id="camfeed" playsinline muted autoplay hidden></video>
   <!-- Toda a interface vive aqui: em AR é o "dom-overlay" por cima da câmara -->
   <div id="ui" class="a-no-style">
 
@@ -57,7 +59,7 @@
     <section id="s-compat" class="screen space">
       <div class="stars-bg" aria-hidden="true"></div>
       <div class="astro astro-big" data-astro="preocupado"></div>
-      <p class="bubble">Oh não! Este telemóvel não consegue ver os planetas. Usem um telemóvel <b>Android</b> com o <b>Chrome</b>.</p>
+      <p class="bubble">Oh não! Este telemóvel não consegue ver os planetas.<br><span id="compat-why"></span></p>
       <button id="btn-copiar" class="btn btn-blue">Copiar link do jogo</button>
       <a class="btn-text" href="?sim=1">Experimentar no computador</a>
       <button class="btn-text" data-go="s-inicio">← Voltar</button>

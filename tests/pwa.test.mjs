@@ -21,9 +21,9 @@ test('service worker caches every shipped file and only existing ones', () => {
     .flatMap((d) => walk(join(root, d)))
     .map((p) => relative(root, p).split('\\').join('/'))
     .filter((p) => !p.endsWith('.LICENSE'));
-  for (const f of [...shipped, 'index.html', 'professor.html', 'manifest.json'])
+  for (const f of [...shipped, 'index.html', 'professor.html', 'sensores.html', 'manifest.json'])
     assert.ok(list.includes(f), `not cached: ${f}`);
-  assert.match(sw, /psgo-kids-v1/);
+  assert.match(sw, /psgo-kids-v2/);
 });
 
 test('manifest is valid', () => {
