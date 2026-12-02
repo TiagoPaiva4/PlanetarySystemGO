@@ -3,8 +3,10 @@
 import { positionAt } from '../core/orbits.js';
 import { apparentScale } from '../core/view.js';
 
-const PLANET_Y = 1.0; // altura dos planetas (m) — à altura do telemóvel de uma criança
-const SUN_Y = 0; // meia esfera no chão: a equipa vê o Sol aos pés sem ficar "dentro" dele
+// O plano das órbitas acompanha a altura do telemóvel: a equipa está sempre ao nível
+// dos planetas (nem por cima, nem por baixo). Um pouco abaixo dos olhos para as órbitas
+// se verem como anéis e não como uma linha.
+const EYE_OFFSET = 0.15;
 
 AFRAME.registerComponent('solar-system', {
   init() {
@@ -60,7 +62,6 @@ AFRAME.registerComponent('solar-system', {
         ring.setAttribute('radius-outer', orbit.radius + half);
         ring.setAttribute('segments-theta', 96);
         ring.setAttribute('rotation', '-90 0 0');
-        ring.setAttribute('position', '0 0.02 0');
         ring.setAttribute('material', `color: ${b.color}; shader: flat; transparent: true; opacity: 0.55; side: double`);
         this.el.appendChild(ring);
       }
@@ -71,8 +72,16 @@ AFRAME.registerComponent('solar-system', {
 
   setOrigin(x, z) {
     this.origin = { x, z };
-    this.el.object3D.position.set(x, 0, z);
+    this.el.object3D.position.set(x, this._planeY(), z);
     this.el.object3D.visible = true;
+  },
+
+  _planeY() {
+    const cam = this.el.sceneEl.camera;
+    if (!cam) return 1.15;
+    const v = this._cy || (this._cy = new THREE.Vector3());
+    cam.getWorldPosition(v);
+    return v.y - EYE_OFFSET;
   },
 
   restartClock() { this.t0 = performance.now(); this.pausedAt = null; },
@@ -121,12 +130,15 @@ AFRAME.registerComponent('solar-system', {
     for (const it of this.items.values()) {
       if (it.hidden) continue;
       const p = this._pos(it, t);
-      it.el.object3D.position.set(p.x, it.isSun ? SUN_Y : PLANET_Y, p.z);
+      it.el.object3D.position.set(p.x, 0, p.z);
     }
   },
 
   tick() {
     if (this.pausedAt === null) this._place(this.time());
+    // seguir devagar a altura do telemóvel (criança baixa / alta, telemóvel mais em cima ou em baixo)
+    const o = this.el.object3D.position;
+    o.y += (this._planeY() - o.y) * 0.05;
     // planetas longe são desenhados maiores para nunca serem só um pontinho
     const cam = this.el.sceneEl.camera;
     if (!cam) return;

@@ -125,6 +125,15 @@ def test_room(b, base):
     check("room: radar shows sun + 8 planets", page.locator("#radar circle").count() == 2 + 9, str(page.locator("#radar circle").count()))
     far = page.evaluate("Math.max(...Object.values(window.__sim.positions()).map(p => Math.hypot(p.x, p.z)))")
     check("room: whole system within 2 m", far <= 1.81, str(far))
+    page.wait_for_timeout(1500)
+    lv = page.evaluate("""(() => {
+      const cam = document.querySelector('a-scene').camera; const v = new THREE.Vector3(); cam.getWorldPosition(v);
+      const ys = [...document.querySelectorAll('#system [data-body]')].map(e => { const w = new THREE.Vector3(); e.object3D.getWorldPosition(w); return w.y; });
+      const rings = [...document.querySelectorAll('#system > a-ring')].map(e => { const w = new THREE.Vector3(); e.object3D.getWorldPosition(w); return w.y; });
+      return { cam: v.y, planets: ys, rings };
+    })()""")
+    check("planets at eye level", all(abs(y - (lv["cam"] - 0.15)) < 0.05 for y in lv["planets"]), str(lv))
+    check("orbits at the same height as planets", all(abs(y - (lv["cam"] - 0.15)) < 0.05 for y in lv["rings"]), str(lv["rings"][:3]))
     page.evaluate("window.__sim.teleport(0, 1.2)")
     page.wait_for_timeout(300)
     shot(page, "15-sala")
