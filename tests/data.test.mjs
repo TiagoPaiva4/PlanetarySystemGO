@@ -10,7 +10,7 @@ const load = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
 test('planets.json has the 9 bodies with original questions', () => {
   const data = load(join(root, 'data/planets.json'));
-  const src = load(join(root, '../webview/data/SystemDataX1.json')).planets;
+  const src = load(join(root, 'tests/fixtures/original-questions.json')).planets;
   assert.deepEqual(
     data.bodies.map((b) => b.id),
     ['sol', 'mercurio', 'venus', 'terra', 'marte', 'jupiter', 'saturno', 'urano', 'neptuno']

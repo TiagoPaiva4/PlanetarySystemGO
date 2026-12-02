@@ -26,12 +26,12 @@ data/      planets.json (gerado por tools/extract_kids_data.py)
 vendor/    A-Frame 1.7 e qrcode-generator (MIT)
 ```
 
-Regenerar dados: `python3 tools/extract_kids_data.py webview/data/SystemDataX1.json webview_kids` (na raiz do repo).
+Regenerar dados: `python3 tools/extract_kids_data.py <PlanetarySystemV2>/webview/data/SystemDataX1.json .` — as perguntas originais estão guardadas em `tests/fixtures/` para o teste confirmar que não mudam.
 
 ## Testes
 
 ```
-cd webview_kids
+
 node --test tests/*.test.mjs        # regras (33 testes)
 python3 tests/e2e_game.py           # jogo completo em Chrome headless, modo simulação
 python3 tests/e2e_lite.py           # AR leve com câmara falsa e sensores simulados
