@@ -47,3 +47,12 @@ test('positionAt stays on the orbit and loops', () => {
   assert.ok(Math.abs(p0.x - p1.x) < 1e-6 && Math.abs(p0.z - p1.z) < 1e-6);
   assert.deepEqual(positionAt(buildSystem(bodies, 30)[0], 50), { x: 0, z: 0 });
 });
+
+test('room size (4 m) fits the whole system and stays catchable', () => {
+  const s = buildSystem(bodies, 4);
+  assert.ok(s[1].radius >= 0.3 && s[1].radius <= 0.5, String(s[1].radius));
+  assert.ok(Math.abs(s[8].radius - 1.8) < 1e-9, String(s[8].radius));
+  s.slice(1).forEach((o) => assert.ok(o.omega * o.radius <= 0.1 + 1e-9, `${o.id} too fast`));
+  // uma volta de Mercúrio não pode durar menos de ~25 s
+  assert.ok((2 * Math.PI) / s[1].omega >= 25, String((2 * Math.PI) / s[1].omega));
+});

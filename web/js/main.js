@@ -7,11 +7,12 @@ import { chooseMode, probeGyro } from './core/mode.js';
 import { startDebug } from './ui/debug.js';
 import { liteSource } from './ar/lite.js';
 import { buildSystem } from './core/orbits.js';
-import { proximity, nearestUncaught, toSteps } from './core/catching.js';
+import { proximity, nearestUncaught, toSteps, thresholdsFor } from './core/catching.js';
+import { radarPoint, bodyScaleFor } from './core/view.js';
 import { createGame } from './core/game.js';
 import { saveGame, loadGame, clearGame } from './core/storage.js';
 import {
-  paintMascots, showScreen, say, toast, confetti, renderHud, renderQuestion, markAnswer, renderEnd,
+  paintMascots, showScreen, say, toast, confetti, renderHud, renderQuestion, markAnswer, renderEnd, renderRadar,
 } from './ui/screens.js';
 import { sfx, vibrate, speak } from './ui/audio.js';
 
@@ -136,7 +137,7 @@ async function startGame(g) {
   game = g;
   saveGame(game);
   orbits = buildSystem(bodies, game.diameter);
-  system.build(bodies, orbits);
+  system.build(bodies, orbits, bodyScaleFor(game.diameter));
   game.caughtIds().forEach((id) => system.hide(id));
   system.restartClock();
   if (isSim) {
@@ -230,11 +231,22 @@ function update() {
   let state;
   if (lost) state = 'lost';
   else if (!near) state = 'far';
-  else state = proximity(near.dist, Math.hypot(p.x, p.z), game.diameter / 2);
+  else {
+    const th = thresholdsFor(game.diameter);
+    state = proximity(near.dist, Math.hypot(p.x, p.z), game.diameter / 2, th.catchM, th.nearM);
+  }
 
   if (state !== lastState) onStateChange(state, near);
   lastState = state;
   system.highlight(near?.id, state === 'near' || state === 'catchable');
+
+  const range = game.diameter / 2 + 1;
+  const pos = system.positions();
+  renderRadar(Object.entries(pos).map(([id, q]) => {
+    const r = radarPoint(q, p, range);
+    const bd = bodies.find((x) => x.id === id);
+    return { ...r, sun: id === 'sol', color: bd.color, r: near && id === near.id ? 0.12 : 0.09 };
+  }));
 
   const body = near && bodies.find((b) => b.id === near.id);
   renderHud({

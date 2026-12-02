@@ -11,11 +11,18 @@ export const OUT_MARGIN_M = 2; // tolerância fora do espaço
  * @param {number} spaceRadius         raio do espaço de jogo
  * @returns {'out'|'catchable'|'near'|'far'}
  */
-export function proximity(distM, playerRadiusFromSun, spaceRadius) {
+export function proximity(distM, playerRadiusFromSun, spaceRadius, catchM = CATCH_M, nearM = NEAR_M) {
   if (playerRadiusFromSun > spaceRadius + OUT_MARGIN_M) return 'out';
-  if (distM < CATCH_M) return 'catchable';
-  if (distM < NEAR_M) return 'near';
+  if (distM < catchM) return 'catchable';
+  if (distM < nearM) return 'near';
   return 'far';
+}
+
+/** Distâncias de captura para o tamanho do espaço (numa sala tudo encolhe). */
+export function thresholdsFor(diameterM) {
+  if (diameterM >= 20) return { catchM: CATCH_M, nearM: NEAR_M };
+  const catchM = Math.max(0.4, diameterM * 0.12);
+  return { catchM, nearM: catchM * 2.5 };
 }
 
 export function toSteps(distM) {

@@ -1,6 +1,7 @@
 /* global AFRAME, THREE */
 // Componentes A-Frame: sistema solar à volta do Sol e leitura da posição do jogador.
 import { positionAt } from '../core/orbits.js';
+import { apparentScale } from '../core/view.js';
 
 const PLANET_Y = 1.0; // altura dos planetas (m) — à altura do telemóvel de uma criança
 const SUN_Y = 0; // meia esfera no chão: a equipa vê o Sol aos pés sem ficar "dentro" dele
@@ -15,10 +16,11 @@ AFRAME.registerComponent('solar-system', {
   },
 
   /** Cria os corpos. bodies: planets.json; orbits: buildSystem(). */
-  build(bodies, orbits) {
+  build(bodies, orbits, sizeScale = 1) {
     this.el.innerHTML = '';
     this.items.clear();
-    bodies.forEach((b, i) => {
+    bodies.forEach((src, i) => {
+      const b = { ...src, size: src.size * sizeScale };
       const orbit = orbits[i];
       const isSun = orbit.radius === 0;
       const el = document.createElement('a-entity');
@@ -53,15 +55,16 @@ AFRAME.registerComponent('solar-system', {
       let ring = null;
       if (!isSun) {
         ring = document.createElement('a-ring');
-        ring.setAttribute('radius-inner', orbit.radius - 0.05);
-        ring.setAttribute('radius-outer', orbit.radius + 0.05);
+        const half = Math.max(0.015, 0.05 * sizeScale);
+        ring.setAttribute('radius-inner', orbit.radius - half);
+        ring.setAttribute('radius-outer', orbit.radius + half);
         ring.setAttribute('segments-theta', 96);
         ring.setAttribute('rotation', '-90 0 0');
         ring.setAttribute('position', '0 0.02 0');
         ring.setAttribute('material', `color: ${b.color}; shader: flat; transparent: true; opacity: 0.55; side: double`);
         this.el.appendChild(ring);
       }
-      this.items.set(b.id, { el, glow, orbit, ring, frozen: null, isSun, hidden: false });
+      this.items.set(b.id, { el, glow, orbit, ring, frozen: null, isSun, hidden: false, size: b.size });
     });
     this._place(this.time());
   },
@@ -88,11 +91,8 @@ AFRAME.registerComponent('solar-system', {
   },
 
   highlight(id, on) {
-    for (const [bid, it] of this.items) {
-      const v = on && bid === id;
-      it.glow.object3D.visible = v;
-      it.el.object3D.scale.setScalar(v ? 1.25 : 1);
-    }
+    this.highlighted = on ? id : null;
+    for (const [bid, it] of this.items) it.glow.object3D.visible = this.highlighted === bid;
   },
 
   /** Posições atuais (relativas ao Sol) dos corpos visíveis. */
@@ -127,6 +127,17 @@ AFRAME.registerComponent('solar-system', {
 
   tick() {
     if (this.pausedAt === null) this._place(this.time());
+    // planetas longe são desenhados maiores para nunca serem só um pontinho
+    const cam = this.el.sceneEl.camera;
+    if (!cam) return;
+    cam.getWorldPosition(this._cam || (this._cam = new THREE.Vector3()));
+    const w = this._w || (this._w = new THREE.Vector3());
+    for (const [id, it] of this.items) {
+      if (it.hidden) continue;
+      it.el.object3D.getWorldPosition(w);
+      const s = apparentScale(it.size, w.distanceTo(this._cam)) * (this.highlighted === id ? 1.25 : 1);
+      it.el.object3D.scale.setScalar(s);
+    }
   },
 });
 

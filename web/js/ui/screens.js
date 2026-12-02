@@ -131,3 +131,16 @@ export function renderEnd({ team, totalStars, medal, bodies, caughtIds }) {
   m.textContent = { ouro: '🥇', prata: '🥈', bronze: '🥉' }[medal];
   renderBook($('#end-book'), bodies, caughtIds);
 }
+
+/** points: [{x, y, color, r, caught?, sun?}] em coordenadas do radar (-1..1). */
+export function renderRadar(points) {
+  const el = document.querySelector('#radar');
+  if (!el) return;
+  const rings = '<circle r="1" fill="none" stroke="rgba(255,255,255,.25)" stroke-width=".02"/>'
+    + '<circle r=".5" fill="none" stroke="rgba(255,255,255,.18)" stroke-width=".02"/>';
+  const dots = points.map((p) => p.sun
+    ? `<circle cx="${p.x.toFixed(3)}" cy="${p.y.toFixed(3)}" r=".13" fill="#ffd23f" stroke="#1d1b4b" stroke-width=".03"/>`
+    : `<circle cx="${p.x.toFixed(3)}" cy="${p.y.toFixed(3)}" r="${p.r}" fill="${p.color}" stroke="#fff" stroke-width=".03"/>`).join('');
+  const me = '<path d="M0 -.14 L.1 .1 L0 .05 L-.1 .1 Z" fill="#fff" stroke="#1d1b4b" stroke-width=".03"/>';
+  el.innerHTML = rings + dots + me;
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { proximity, toSteps, nearestUncaught, CATCH_M, NEAR_M, STEP_M } from '../js/core/catching.js';
+import { proximity, toSteps, nearestUncaught, thresholdsFor, CATCH_M, NEAR_M, STEP_M } from '../js/core/catching.js';
 
 test('constants', () => {
   assert.equal(CATCH_M, 1.5);
@@ -36,4 +36,13 @@ test('nearestUncaught', () => {
   assert.ok(Math.abs(r.dist - 2) < 1e-9);
   assert.equal(typeof r.bearing, 'number');
   assert.equal(nearestUncaught({ x: 0, z: 0 }, orbits, new Set(['sol', 'a', 'b']), 0), null);
+});
+
+test('thresholds shrink in a small room', () => {
+  assert.deepEqual(thresholdsFor(30), { catchM: 1.5, nearM: 4 });
+  const room = thresholdsFor(4);
+  assert.ok(room.catchM >= 0.4 && room.catchM <= 0.6, String(room.catchM));
+  assert.ok(room.nearM > room.catchM && room.nearM <= 1.5, String(room.nearM));
+  assert.equal(proximity(0.45, 1, 2, room.catchM, room.nearM), 'catchable');
+  assert.equal(proximity(1.0, 1, 2, room.catchM, room.nearM), 'near');
 });

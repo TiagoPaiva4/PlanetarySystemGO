@@ -63,7 +63,7 @@ def test_lite(b, base):
     check("walked north", pos["z"] < -4.5 and abs(pos["x"]) < 0.6, str(pos))
     # rodar para oeste
     page.evaluate("window.__fake.alpha = 90")
-    page.wait_for_timeout(1500)
+    page.wait_for_function("Math.abs(window.__lite.heading() * 180 / Math.PI + 90) < 5", timeout=8000)
     h = math.degrees(page.evaluate("window.__lite.heading()"))
     check("heading follows compass (west = -90)", abs(h + 90) < 5, str(h))
     page.evaluate("window.__lite.step(5)")

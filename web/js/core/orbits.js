@@ -7,17 +7,21 @@ const GOLDEN_ANGLE = 2.39996;
 
 /**
  * @param {{id:string}[]} bodies  corpos ordenados (Sol primeiro)
- * @param {20|30|40} diameterM    diâmetro do espaço de jogo
+ * @param {4|20|30|40} diameterM  diâmetro do espaço de jogo (4 = sala)
  * @returns {{id:string, radius:number, omega:number, startAngle:number}[]}
  */
 export function buildSystem(bodies, diameterM) {
-  const outer = diameterM / 2 - 1;
+  // Espaços pequenos (sala, < 20 m): tudo encolhe na mesma proporção, incluindo a velocidade.
+  const small = diameterM < 20;
+  const inner = small ? diameterM / 10 : INNER_RADIUS;
+  const outer = diameterM / 2 - (small ? diameterM / 20 : 1);
+  const maxSpeed = small ? MAX_SPEED * (diameterM / 20) : MAX_SPEED;
   const planets = bodies.length - 1;
-  const step = planets > 1 ? (outer - INNER_RADIUS) / (planets - 1) : 0;
+  const step = planets > 1 ? (outer - inner) / (planets - 1) : 0;
   return bodies.map((b, i) => {
     if (i === 0) return { id: b.id, radius: 0, omega: 0, startAngle: 0 };
-    const radius = INNER_RADIUS + (i - 1) * step;
-    const speed = MAX_SPEED * Math.sqrt(INNER_RADIUS / radius);
+    const radius = inner + (i - 1) * step;
+    const speed = maxSpeed * Math.sqrt(inner / radius);
     return { id: b.id, radius, omega: speed / radius, startAngle: i * GOLDEN_ANGLE };
   });
 }

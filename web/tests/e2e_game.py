@@ -113,6 +113,30 @@ def test_wrong_and_replace_and_reload(b, base):
     ctx.close()
 
 
+def test_room(b, base):
+    page, errors = new_page(b, base)
+    page.click("#btn-jogar")
+    page.click("#space-sizes [data-d='4']")
+    page.click("#btn-comecar")
+    page.wait_for_selector("#s-colocar.active")
+    page.click("#btn-sol")
+    page.wait_for_selector("#s-caca.active")
+    page.wait_for_timeout(400)
+    check("room: radar shows sun + 8 planets", page.locator("#radar circle").count() == 2 + 9, str(page.locator("#radar circle").count()))
+    far = page.evaluate("Math.max(...Object.values(window.__sim.positions()).map(p => Math.hypot(p.x, p.z)))")
+    check("room: whole system within 2 m", far <= 1.81, str(far))
+    page.evaluate("window.__sim.teleport(0, 1.2)")
+    page.wait_for_timeout(300)
+    shot(page, "15-sala")
+    catch_body(page, "sol")
+    page.wait_for_selector("#s-caca.active", timeout=6000)
+    catch_body(page, "mercurio")
+    page.wait_for_selector("#s-caca.active", timeout=6000)
+    check("room: two caught", page.locator("#hud-book .dot.got").count() == 2)
+    check("no page errors (room)", not errors, "; ".join(errors))
+    page.context.close()
+
+
 def test_compat(b, base):
     page = b.new_page(viewport={"width": 412, "height": 860})
     page.goto(base + "/index.html")
@@ -146,7 +170,7 @@ def test_professor(b, base):
 if __name__ == "__main__":
     only = sys.argv[1:]
     with server() as base, browser() as b:
-        for fn in [test_ui, test_full_game, test_wrong_and_replace_and_reload, test_compat, test_professor]:
+        for fn in [test_ui, test_full_game, test_wrong_and_replace_and_reload, test_room, test_compat, test_professor]:
             if not only or fn.__name__ in only:
                 try:
                     fn(b, base)
