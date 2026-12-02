@@ -1,0 +1,14 @@
+{
+  "name": "PlanetarySystem GO",
+  "short_name": "PlanetarySystem GO",
+  "lang": "pt-PT",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#1b1747",
+  "theme_color": "#1b1747",
+  "icons": [
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
