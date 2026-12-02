@@ -18,6 +18,18 @@ test('walking at 2 steps/s for 5 s counts about 10 steps', () => {
   assert.ok(steps >= 9 && steps <= 11, String(steps));
 });
 
+test('gentle walking with the phone held steady still counts', () => {
+  // telemóvel firme na mão: oscilação vertical pequena (~1 m/s²)
+  const steps = feed(createStepDetector(), (s) => G + 1.0 * Math.sin(2 * Math.PI * 1.8 * s), 5);
+  assert.ok(steps >= 8 && steps <= 10, String(steps));
+});
+
+test('slow walk with uneven steps counts every step', () => {
+  // passos de força desigual: um forte, um fraco
+  const steps = feed(createStepDetector(), (s) => G + (Math.floor(s * 1.6) % 2 ? 0.8 : 2.0) * Math.sin(2 * Math.PI * 1.6 * s), 5);
+  assert.ok(steps >= 7 && steps <= 9, String(steps));
+});
+
 test('standing still with sensor noise counts no steps', () => {
   let seed = 1;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
@@ -58,4 +70,12 @@ test('slerp moves part of the way and keeps unit length', () => {
   assert.ok(Math.abs(Math.hypot(...m) - 1) < 1e-9);
   assert.ok(close(deg(headingFromQuaternion(m)), -45, 1));
   assert.deepEqual(slerp(a, a, 0.3).map((v) => +v.toFixed(9)), a.map((v) => +v.toFixed(9)));
+});
+
+test('noisy real-world walk (harmonics + noise) counts about right', () => {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+  const sig = (s) => G + 0.3 + 1.3 * Math.sin(2 * Math.PI * 2 * s) + 0.5 * Math.sin(2 * Math.PI * 4 * s + 1) + 0.8 * rnd();
+  const steps = feed(createStepDetector(), sig, 10);
+  assert.ok(steps >= 18 && steps <= 22, String(steps));
 });

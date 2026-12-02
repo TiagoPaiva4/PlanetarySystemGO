@@ -55,7 +55,7 @@
           <small>Estabilidade: <b id="stability">—</b></small>
         </div>
       </div>
-      <p><small>Segura o telemóvel na vertical. Roda devagar: o número deve mudar suavemente. Parado, não deve tremer mais de 5°. Se tremer muito, faz um “8” no ar com o telemóvel para calibrar a bússola.</small></p>
+      <p><small>Segura o telemóvel na vertical. Roda devagar: o número deve mudar suavemente e a estabilidade deve dizer “boa”. Se tremer muito, faz um “8” no ar com o telemóvel para calibrar a bússola.</small></p>
     </section>
 
     <section class="card">
@@ -105,19 +105,22 @@
       if (det.push({ x: a.x, y: a.y, z: a.z, t: e.timeStamp || performance.now() })) { steps++; $('#steps').textContent = steps; }
     }
 
-    function spread() {
+    // Tremer = mudanças bruscas de amostra para amostra (rodar devagar não conta).
+    function jitter() {
       const now = performance.now();
-      while (recent.length && now - recent[0].t > 2000) recent.shift();
-      if (recent.length < 5) return null;
-      const ref = recent[recent.length - 1].deg;
-      return Math.max(...recent.map((r) => Math.abs(((r.deg - ref + 540) % 360) - 180)));
+      while (recent.length && now - recent[0].t > 1500) recent.shift();
+      if (recent.length < 10) return null;
+      const wrap = (a) => ((a + 540) % 360) - 180;
+      const d = recent.slice(1).map((r, i) => wrap(r.deg - recent[i].deg));
+      const dd = d.slice(1).map((v, i) => Math.abs(v - d[i])).sort((a, b) => a - b);
+      return dd[Math.floor(dd.length / 2)] * 4; // ≈ amplitude do tremor em graus
     }
 
     function verdict() {
       const compassOk = compassHz >= 5;
       const accelOk = motionCount > 0;
       if (!window.isSecureContext) return '❌ Abre o link com https://';
-      if (ar) return '🚀 Este telemóvel joga em <b>AR completo</b>.';
+      if (ar) return '🚀 Este telemóvel joga em <b>AR completo</b>.' + (gyro ? '' : '<br><small>(sem giroscópio — se a câmara ficar preta no jogo, usem o link com <b>?modo=leve</b>)</small>');
       if (compassOk && accelOk) return '🙂 Este telemóvel joga em <b>AR leve</b> (bússola + passos).';
       return '😟 Este telemóvel não tem os sensores necessários.';
     }
@@ -143,8 +146,8 @@
         ok('#r-compass', compassHz >= 5, compassHz ? `${compassHz}/s${absolute ? ', aponta a norte' : ', sem norte'}` : 'não responde');
         ok('#r-gyro', gyro, gyro ? 'sim' : 'não (normal em telemóveis baratos)');
         ok('#r-accel', motionCount > 0, motionHz ? `${motionHz}/s` : motionCount ? 'sim' : 'não responde');
-        const sp = spread();
-        $('#stability').textContent = sp == null ? '—' : sp <= 5 ? `boa (±${Math.round(sp)}°)` : sp <= 12 ? `média (±${Math.round(sp)}°)` : `treme muito (±${Math.round(sp)}°)`;
+        const j = jitter();
+        $('#stability').textContent = j == null ? '—' : j <= 3 ? `boa (±${Math.round(j)}°)` : j <= 8 ? `média (±${Math.round(j)}°)` : `treme muito (±${Math.round(j)}°)`;
         $('#verdict').innerHTML = verdict();
       }, 1000);
     };

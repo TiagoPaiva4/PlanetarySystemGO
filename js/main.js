@@ -3,6 +3,7 @@ import './ar/components.js';
 import { arSupported, enterAR } from './ar/components.js';
 import { isSim, setupSim, exposeSimApi } from './ar/sim.js';
 import { liteAvailable, startLite, stopLite } from './ar/lite.js';
+import { chooseMode, probeGyro } from './core/mode.js';
 import { buildSystem } from './core/orbits.js';
 import { proximity, nearestUncaught, toSteps } from './core/catching.js';
 import { createGame } from './core/game.js';
@@ -28,6 +29,7 @@ let orbits = [];
 let game = null;
 let system = null;
 let supportsAR = false;
+let hasGyro = null;
 let loop = null;
 let lastState = null;
 let target = null; // { id, dist } do corpo mais próximo
@@ -54,6 +56,7 @@ async function boot() {
     exposeSimApi({ system, cam, getQuestion: () => game?.pending?.question ?? null, getState: () => lastState });
   } else {
     supportsAR = await arSupported();
+    hasGyro = await probeGyro();
   }
   scene.addEventListener('exit-vr', onExitAR);
   registerSW();
@@ -104,7 +107,10 @@ function wireButtons() {
   };
   $('#btn-sol').onclick = placeSun;
   $('#btn-apanhar').onclick = catchTarget;
-  $('#btn-menu').onclick = () => { $('#menu').hidden = !$('#menu').hidden; };
+  $('#btn-menu').onclick = () => {
+    $('#menu-mode').textContent = `Modo: ${{ ar: 'AR completo', lite: 'AR leve', sim: 'simulação' }[mode] || '—'}`;
+    $('#menu').hidden = !$('#menu').hidden;
+  };
   $('#btn-menu-fechar').onclick = () => { $('#menu').hidden = true; };
   $('#btn-resol').onclick = () => { $('#menu').hidden = true; stopLoop(); showScreen('colocar'); };
   $('#btn-sair').onclick = () => { $('#menu').hidden = true; leaveGame(); };
@@ -129,13 +135,17 @@ async function startGame(g) {
     mode = 'sim';
   } else if (mode === 'lite') {
     // já está a correr (ex.: "Continuar" depois de sair) — nada a fazer
-  } else if (supportsAR && !forceLite) {
+  } else if (chooseMode({ sim: false, arSupported: supportsAR, hasGyro, forceLite }) === 'ar') {
     try {
       await enterAR(scene);
       inAR = true;
       mode = 'ar';
+      if (!(await waitForTracking(5000))) throw new Error('AR sem rastreio');
     } catch (e) {
-      console.error(e);
+      console.warn('AR completo falhou, a usar AR leve:', e);
+      mode = 'switching'; // para o onExitAR não mandar para o início
+      if (inAR) { try { await scene.exitVR(); } catch { /* já saiu */ } inAR = false; }
+      mode = null;
       if (!(await tryLite())) return;
     }
   } else if (!(await tryLite())) {
@@ -157,6 +167,17 @@ function showCompat(reason) {
   showScreen('compat');
 }
 
+/** Espera até o ARCore começar a seguir o telemóvel. */
+function waitForTracking(ms) {
+  return new Promise((resolve) => {
+    const t0 = performance.now();
+    const id = setInterval(() => {
+      if (cam.components['tracking-watch']?.everTracked) { clearInterval(id); resolve(true); }
+      else if (performance.now() - t0 > ms) { clearInterval(id); resolve(false); }
+    }, 100);
+  });
+}
+
 /** AR leve (câmara + bússola + passos). Devolve false e mostra o ecrã de compatibilidade se falhar. */
 async function tryLite() {
   if (!window.isSecureContext) { showCompat('sem-https'); return false; }
@@ -164,6 +185,8 @@ async function tryLite() {
   try {
     await startLite({ video, cam });
     mode = 'lite';
+    // garantir que a cena 3D é transparente por cima da câmara
+    try { scene.renderer.setClearColor(0x000000, 0); scene.object3D.background = null; } catch { /* nada */ }
     return true;
   } catch (e) {
     showCompat(e.message);
@@ -293,6 +316,7 @@ function leaveGame() {
 
 function onExitAR() {
   inAR = false;
+  if (mode !== 'ar') return; // saída nossa (ex.: troca para AR leve)
   if (!game || game.isComplete()) return;
   stopLoop();
   saveGame(game);

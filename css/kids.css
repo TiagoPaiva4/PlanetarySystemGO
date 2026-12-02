@@ -242,3 +242,6 @@ button { font-family: inherit; cursor: pointer; }
 body.lite { background: #000; }
 .a-canvas { z-index: 1; }
 #compat-why { display: block; margin-top: 8px; font-size: 19px; color: #5a5790; }
+
+.menu-mode { margin: 0; text-align: center; font-size: 17px; color: #5a5790; }
+body.lite .a-canvas { background: transparent !important; }

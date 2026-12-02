@@ -73,6 +73,28 @@ def test_lite(b, base):
     ctx.close()
 
 
+def test_ar_claimed_without_gyro(b, base):
+    """Galaxy A14 4G: o Chrome diz que suporta AR mas não há giroscópio → AR leve com câmara."""
+    ctx = b.new_context(viewport={"width": 412, "height": 860}, permissions=["camera"])
+    ctx.add_init_script("""
+      Object.defineProperty(navigator, 'xr', { value: { isSessionSupported: async () => true }, configurable: true });
+      setInterval(() => window.dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: 0, y: 9.81, z: 0 }, interval: 16 })), 16);
+    """)
+    page = ctx.new_page()
+    page.goto(base + "/index.html")
+    page.wait_for_timeout(2000)
+    page.evaluate(SENSORS_JS)
+    page.click("#btn-jogar")
+    page.click("#btn-comecar")
+    page.wait_for_selector("#s-colocar.active", timeout=8000)
+    check("AR claimed + no gyro → lite with camera", page.evaluate("document.body.classList.contains('lite') && !document.querySelector('#camfeed').hidden"))
+    page.click("#btn-sol")
+    page.wait_for_selector("#s-caca.active")
+    page.click("#btn-menu")
+    check("menu shows mode", "AR leve" in page.inner_text("#menu-mode"), page.inner_text("#menu-mode"))
+    ctx.close()
+
+
 def test_no_compass(b, base):
     ctx = b.new_context(viewport={"width": 412, "height": 860}, permissions=["camera"])
     page = ctx.new_page()
@@ -109,7 +131,7 @@ def test_sensor_page(b, base):
 
 if __name__ == "__main__":
     with server() as base, browser(FAKE) as b:
-        for fn in [test_lite, test_no_compass, test_sensor_page]:
+        for fn in [test_lite, test_ar_claimed_without_gyro, test_no_compass, test_sensor_page]:
             try:
                 fn(b, base)
             except Exception as e:  # noqa: BLE001

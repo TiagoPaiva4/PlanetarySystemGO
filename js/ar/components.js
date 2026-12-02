@@ -142,7 +142,7 @@ AFRAME.registerComponent('look-at-camera', {
 
 /** Deteta perda de rastreio em WebXR. */
 AFRAME.registerComponent('tracking-watch', {
-  init() { this.lost = false; },
+  init() { this.lost = false; this.everTracked = false; },
   tick() {
     const scene = this.el.sceneEl;
     if (!scene.is('ar-mode') || !scene.frame) { this.lost = false; return; }
@@ -150,6 +150,7 @@ AFRAME.registerComponent('tracking-watch', {
       const ref = scene.renderer.xr.getReferenceSpace();
       const pose = scene.frame.getViewerPose(ref);
       this.lost = !pose || pose.emulatedPosition === true;
+      if (!this.lost) this.everTracked = true;
     } catch {
       this.lost = false;
     }
