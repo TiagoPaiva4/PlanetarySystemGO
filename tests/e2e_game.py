@@ -125,10 +125,28 @@ def test_compat(b, base):
     page.close()
 
 
+def test_professor(b, base):
+    page = b.new_page(viewport={"width": 800, "height": 1100})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base + "/professor.html")
+    page.wait_for_selector("#qr svg, #qr img, #qr canvas", timeout=5000)
+    box = page.query_selector("#qr").bounding_box()
+    check("teacher QR rendered", box and box["width"] > 100, str(box))
+    check("teacher steps present", page.locator(".steps li").count() == 3)
+    check("teacher compat result", page.inner_text("#compat-result").strip() != "")
+    shot(page, "11-professor")
+    page.emulate_media(media="print")
+    shot(page, "12-professor-print")
+    check("print shows sun mat", page.is_visible("#tapete"))
+    check("no page errors (professor)", not errors, "; ".join(errors))
+    page.close()
+
+
 if __name__ == "__main__":
     only = sys.argv[1:]
     with server() as base, browser() as b:
-        for fn in [test_ui, test_full_game, test_wrong_and_replace_and_reload, test_compat]:
+        for fn in [test_ui, test_full_game, test_wrong_and_replace_and_reload, test_compat, test_professor]:
             if not only or fn.__name__ in only:
                 try:
                     fn(b, base)
